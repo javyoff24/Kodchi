@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
   }
 
   const conversation: Array<Record<string, unknown>> = [
-    { role: "system", content: systemPrompt + "\\n\\nHOZIRGI LOYIHA FAYLLARI:\\n" + (Object.keys(files).length ? Object.keys(files).join(", ") : "Hali fayl yo'q. Yangi loyiha yarating.") },
+    { role: "system", content: systemPrompt + "\n\nHOZIRGI LOYIHA FAYLLARI:\n" + (Object.keys(files).length ? Object.keys(files).join(", ") : "Hali fayl yo'q. Yangi loyiha yarating.") },
     ...messages
   ];
   let summary = "";
@@ -163,9 +163,13 @@ export async function POST(request: NextRequest) {
         } else if (name === "list_files") {
           result = { files: Object.keys(files) };
         } else if (name === "finish") {
-          summary = typeof args.summary === "string" ? args.summary : "Loyiha tayyor.";
-          finished = true;
-          result = { ok: true, finished: true };
+          if (!files["index.html"] && !files["src/index.html"]) {
+            result = { ok: false, error: "Yakunlashdan oldin index.html yaratish va loyihaning asosiy fayllarini tekshirish shart." };
+          } else {
+            summary = typeof args.summary === "string" ? args.summary : "Loyiha tayyor.";
+            finished = true;
+            result = { ok: true, finished: true };
+          }
         }
 
         conversation.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
